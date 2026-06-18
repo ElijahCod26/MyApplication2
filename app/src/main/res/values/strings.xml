@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">My Application</string>
+    <string name="login_welcome">Welcome Back!</string>
+    <string name="login_subtitle">Please sign in to continue</string>
+    <string name="email_label">Email Address</string>
+    <string name="password_label">Password</string>
+    <string name="login_button_text">Login</string>
+    <string name="no_account_text">Don\'t have an account? <b>Register</b></string>
+    <string name="register_title">Create Account</string>
+    <string name="register_subtitle">Start your journey with us</string>
+    <string name="name_label">Full Name</string>
+    <string name="signup_button_text">Create Account</string>
+    <string name="already_have_account_text">Already have an account? <b>Login</b></string>
+    <string name="toast_reg_success">Account created successfully!</string>
+    <string name="error_empty_fields">Please fill in all fields</string>
+</resources>
