@@ -41,23 +41,62 @@ class RegisterActivity : AppCompatActivity() {
         passwordField = findViewById(R.id.etRegPassword)
 
         findViewById<Button>(R.id.btnRegister).setOnClickListener {
-            handleSignUp()
+            if (validateInputs()) {
+                handleSignUp()
+            }
         }
 
         findViewById<TextView>(R.id.tvLogin).setOnClickListener {
             startActivity(LoginActivity::class.java, shouldFinish = true)
         }
+
+        findViewById<Button>(R.id.btnGoogleRegister).setOnClickListener {
+            toast("Google Sign-Up integration required")
+        }
+
+        findViewById<Button>(R.id.btnIcloudRegister).setOnClickListener {
+            toast("iCloud Sign-Up integration required")
+        }
+    }
+
+    private fun validateInputs(): Boolean {
+        var isValid = true
+        val name = nameField.text.toString().trim()
+        val email = emailField.text.toString().trim()
+        val pass = passwordField.text.toString().trim()
+
+        val tilName = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilFullName)
+        val tilEmail = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilRegEmail)
+        val tilPass = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilRegPassword)
+
+        if (name.isEmpty()) {
+            tilName.error = "Name is required"
+            isValid = false
+        } else {
+            tilName.error = null
+        }
+
+        if (email.isEmpty() || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            tilEmail.error = "Valid email is required"
+            isValid = false
+        } else {
+            tilEmail.error = null
+        }
+
+        if (pass.length < 6) {
+            tilPass.error = "Password must be at least 6 characters"
+            isValid = false
+        } else {
+            tilPass.error = null
+        }
+
+        return isValid
     }
 
     private fun handleSignUp() {
         val name = nameField.text.toString().trim()
         val email = emailField.text.toString().trim()
         val pass = passwordField.text.toString().trim()
-
-        if (name.isEmpty() || email.isEmpty() || pass.isEmpty()) {
-            toast(getString(R.string.error_empty_fields))
-            return
-        }
 
         val success = dbHelper.addUser(name, email, pass)
         if (success) {

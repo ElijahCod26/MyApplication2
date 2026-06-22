@@ -34,5 +34,26 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnLogout).setOnClickListener {
             startActivity(LoginActivity::class.java, shouldFinish = true)
         }
+
+        findViewById<Button>(R.id.btnDeleteAccount).setOnClickListener {
+            showDeleteConfirmation(userEmail)
+        }
+    }
+
+    private fun showDeleteConfirmation(email: String) {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Delete Account")
+            .setMessage("Are you sure you want to delete your account? This action cannot be undone.")
+            .setPositiveButton("Delete") { _, _ ->
+                val dbHelper = DatabaseHelper(this)
+                if (dbHelper.deleteUser(email)) {
+                    toast("Account deleted successfully")
+                    startActivity(RegisterActivity::class.java, shouldFinish = true)
+                } else {
+                    toast("Error deleting account")
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 }

@@ -40,22 +40,56 @@ class LoginActivity : AppCompatActivity() {
         passwordField = findViewById(R.id.etPassword)
 
         findViewById<Button>(R.id.btnLogin).setOnClickListener {
-            handleLogin()
+            if (validateInputs()) {
+                handleLogin()
+            }
         }
 
         findViewById<TextView>(R.id.tvRegister).setOnClickListener {
             startActivity(RegisterActivity::class.java, shouldFinish = true)
         }
+
+        findViewById<TextView>(R.id.tvForgotPassword).setOnClickListener {
+            startActivity(ForgotPasswordActivity::class.java)
+        }
+
+        findViewById<Button>(R.id.btnGoogleLogin).setOnClickListener {
+            toast("Google Sign-In integration required (Firebase/OAuth)")
+        }
+
+        findViewById<Button>(R.id.btnIcloudLogin).setOnClickListener {
+            toast("iCloud Sign-In integration required (Apple Developer)")
+        }
+    }
+
+    private fun validateInputs(): Boolean {
+        var isValid = true
+        val email = emailField.text.toString().trim()
+        val pass = passwordField.text.toString().trim()
+
+        val tilEmail = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilEmail)
+        val tilPass = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilPassword)
+
+        if (email.isEmpty() || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            tilEmail.error = "Valid email is required"
+            isValid = false
+        } else {
+            tilEmail.error = null
+        }
+
+        if (pass.isEmpty()) {
+            tilPass.error = "Password is required"
+            isValid = false
+        } else {
+            tilPass.error = null
+        }
+
+        return isValid
     }
 
     private fun handleLogin() {
         val email = emailField.text.toString().trim()
         val pass = passwordField.text.toString().trim()
-
-        if (email.isEmpty() || pass.isEmpty()) {
-            toast(getString(R.string.error_empty_fields))
-            return
-        }
 
         if (dbHelper.checkUser(email, pass)) {
             val intent = android.content.Intent(this, MainActivity::class.java)

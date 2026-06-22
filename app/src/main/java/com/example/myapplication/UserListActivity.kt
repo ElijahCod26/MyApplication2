@@ -26,6 +26,12 @@ class UserListActivity : AppCompatActivity() {
         
         dataDisplay.text = dbHelper.getAllUsers()
 
+        findViewById<Button>(R.id.btnClearDb).setOnClickListener {
+            dbHelper.deleteAllUsers()
+            dataDisplay.text = dbHelper.getAllUsers()
+            toast("Database cleared")
+        }
+
         findViewById<Button>(R.id.btnBack).setOnClickListener {
             finish()
         }

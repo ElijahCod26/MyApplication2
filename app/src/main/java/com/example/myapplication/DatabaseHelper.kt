@@ -34,10 +34,11 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
 
     fun addUser(name: String, email: String, pass: String): Boolean {
         val db = this.writableDatabase
+        val hashedPassword = SecurityUtils.hashPassword(pass)
         val values = ContentValues().apply {
             put(COL_NAME, name)
             put(COL_EMAIL, email)
-            put(COL_PASSWORD, pass)
+            put(COL_PASSWORD, hashedPassword)
         }
         val result = db.insert(TABLE_USERS, null, values)
         return result != -1L
@@ -45,8 +46,9 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
 
     fun checkUser(email: String, pass: String): Boolean {
         val db = this.readableDatabase
+        val hashedPassword = SecurityUtils.hashPassword(pass)
         val query = "SELECT * FROM $TABLE_USERS WHERE $COL_EMAIL = ? AND $COL_PASSWORD = ?"
-        val cursor = db.rawQuery(query, arrayOf(email, pass))
+        val cursor = db.rawQuery(query, arrayOf(email, hashedPassword))
         val exists = cursor.count > 0
         cursor.close()
         return exists
@@ -79,5 +81,26 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         }
         cursor.close()
         return if (sb.isEmpty()) "No users registered yet." else sb.toString()
+    }
+
+    fun deleteUser(email: String): Boolean {
+        val db = this.writableDatabase
+        val result = db.delete(TABLE_USERS, "$COL_EMAIL = ?", arrayOf(email))
+        return result > 0
+    }
+
+    fun deleteAllUsers() {
+        val db = this.writableDatabase
+        db.delete(TABLE_USERS, null, null)
+    }
+
+    fun updatePassword(email: String, newPass: String): Boolean {
+        val db = this.writableDatabase
+        val hashedPassword = SecurityUtils.hashPassword(newPass)
+        val values = ContentValues().apply {
+            put(COL_PASSWORD, hashedPassword)
+        }
+        val result = db.update(TABLE_USERS, values, "$COL_EMAIL = ?", arrayOf(email))
+        return result > 0
     }
 }
